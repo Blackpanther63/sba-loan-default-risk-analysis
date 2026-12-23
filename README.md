@@ -36,15 +36,83 @@
 
 ## 📑 Table of contents
 
-[Project overview](#project-overview) · [Dashboard guide](#dashboard-guide) · [Data and cleaning](#data-source-and-cleaning) · [Exploratory analysis](#exploratory-analysis) · [Statistical tests](#statistical-checks) · [Model evaluation](#model-design-and-evaluation) · [Technology stack](#technology-stack-and-quality-checks) · [Getting started](#getting-started) · [Repository structure](#repository-structure) · [Author](#author)
+[About this project](#about-this-project) · [Dashboard guide](#dashboard-guide) · [Data and cleaning](#data-source-and-cleaning) · [Exploratory analysis](#exploratory-analysis) · [Statistical tests](#statistical-checks) · [Model evaluation](#model-design-and-evaluation) · [Technology stack](#technology-stack-and-quality-checks) · [Getting started](#getting-started) · [Repository structure](#repository-structure) · [Author](#author)
 
 ---
 
-## Project overview
+<a id="project-overview"></a>
 
-A lender has limited time to review applications. I used public US Small Business Administration records to compare borrower groups, measure charge-off amounts and test the trade-off between catching risky loans and declining loans that would be repaid.
+## About this project
 
-This is a personal portfolio project. No bank commissioned the work. A **charge-off** is the recorded accounting outcome used here as a proxy for default. Each record represents a loan, and a borrower may have multiple loans. All amounts are in US dollars.
+### Why did I choose loan default risk?
+
+I wanted to explore a decision where both kinds of mistakes matter. A lender can approve a loan that later goes unpaid, or turn away a business that would have repaid in full. I chose this project to measure both outcomes and see where a credit team could make the best use of limited review time.
+
+This is a personal portfolio project using public data. No bank commissioned the work. Each record represents a loan, and one borrower may have multiple loans. All amounts are in US dollars.
+
+### Why did I choose the SBA 7(a) dataset?
+
+I needed to answer two questions together. **How often did loans go unpaid, and how much money was involved?** The [US Small Business Administration](https://data.sba.gov/dataset/7a-504-foia) publishes approval dates, approved amounts, repayment status and gross charge-off amounts in one loan-level file. Its [data dictionary](docs/7a_504_foia_data_dictionary.xlsx) explains what those fields mean.
+
+The file contained 545,751 records across ten approval years. That gave me enough history to train on older loans, test on newer ones and work through real data problems such as repeated records, inconsistent dates and unresolved outcomes.
+
+**More questions about the analysis** — Select a question to expand the answer.
+
+<details>
+<summary><strong>What other datasets did I consider?</strong></summary>
+
+I also considered SBA 504 loans and Freddie Mac mortgages. The 504 program splits project financing into multiple components. Freddie Mac provides monthly performance records that would need to be combined into a history for each mortgage. The 7(a) file let me focus directly on small-business loans and compare outcomes and amounts using the same record.
+
+</details>
+
+<details>
+<summary><strong>Why use FY2010–2019 approvals when the snapshot is from 2026?</strong></summary>
+
+The approval year tells us when the loan was approved. The snapshot date tells us how long we could observe it. For example, a loan approved in 2018 and charged off in 2023 belongs to the 2018 approval group and the 2023 loss total. Older approvals have more time to reach a final outcome, although follow-up still differs across years.
+
+</details>
+
+<details>
+<summary><strong>How did I define default, and why did I exclude active loans?</strong></summary>
+
+I used a recorded charge-off (CHGOFF) as a proxy for default and compared it with paid in full (PIF). A charge-off is an amount written off by the lender. An active loan could still end either way. Counting active loans as repaid would lower the estimated rate. The reported 8.00% therefore applies only to the [431,282 resolved loans that passed the checks](#data-source-and-cleaning).
+
+</details>
+
+<details>
+<summary><strong>Why measure both the charge-off rate and the amount per charge-off?</strong></summary>
+
+Loans up to $50,000 charged off more often than loans above $1 million (8.75% versus 4.89%). But each charge-off in the largest group averaged about 48 times as much. A team looking only at the rate could miss a major source of dollar exposure. See the [loan size comparison](#2-risk-drivers).
+
+</details>
+
+<details>
+<summary><strong>Why use Python, MySQL, Excel and Power BI together?</strong></summary>
+
+Python handled batch cleaning, statistical tests and modeling. MySQL produced repeatable business summaries. Excel let me check annual totals against those summaries using just 135 grouped rows. Power BI lets a reviewer filter by year and compare segments. I checked that the counts and gross amounts agreed across tools.
+
+</details>
+
+<details>
+<summary><strong>Why compare two models and test them on later years?</strong></summary>
+
+Logistic regression gave me a simple starting point. Boosted trees tested whether combinations of business characteristics improved risk ranking. Holding back FY2018–19 simulated using earlier information to assess later approvals. The test ROC-AUC improved only slightly, from 0.560 to 0.570. Both models struggled to separate the two outcomes. See the [model comparison](#model-design-and-evaluation).
+
+</details>
+
+<details>
+<summary><strong>Why recommend a manual review pilot instead of automatic rejection?</strong></summary>
+
+Of the 1,118 loans in the simulated reject group, 960 were repaid. The rule also missed 7,446 charge-offs. I would compare a small score-assisted review team with the existing process and track review time, missed charge-offs and repaid loans turned away. The [decision simulation](#3-approval-decision-simulation) shows the trade-off.
+
+</details>
+
+<details>
+<summary><strong>What would I need before using this analysis in a real lending process?</strong></summary>
+
+I would need verified application-time inputs, comparable follow-up periods, recoveries, guarantee payments and operating costs. This file cannot show how declined applicants would have performed. I would also test for unfair outcomes across groups, since excluding location, gender and race from the model cannot rule out indirect bias.
+
+</details>
 
 **Analysis workflow**
 
