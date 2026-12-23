@@ -1,18 +1,66 @@
-# Loan Default Risk Analysis | SBA 7(a)
+<h1 align="center">Loan Default Risk Analysis</h1>
 
-**Should a lender automatically decline the highest-scoring loans?** In this historical simulation the rule would have declined 960 loans that were repaid while capturing just 158 of 7,604 charge-offs. I would test the score as a way to prioritize manual review and keep automatic rejection off the table.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&amp;logoColor=white" alt="Python 3.14">
+  <img src="https://img.shields.io/badge/MySQL-8.0-215477?logo=mysql&amp;logoColor=white" alt="MySQL 8.0">
+  <img src="https://img.shields.io/badge/Excel-Data%20quality-217346" alt="Excel for data quality">
+  <img src="https://img.shields.io/badge/Power%20BI-DAX-F2C811" alt="Power BI and DAX">
+  <img src="https://img.shields.io/badge/scikit--learn-1.9.1-E87926?logo=scikitlearn&amp;logoColor=white" alt="scikit-learn 1.9.1">
+  <a href="https://blackpanther63.github.io/sba-loan-default-risk-analysis/"><img src="https://img.shields.io/badge/GitHub%20Pages-Live-007D76?logo=github&amp;logoColor=white" alt="Live on GitHub Pages"></a>
+</p>
 
-[Explore the interactive analysis](https://blackpanther63.github.io/sba-loan-default-risk-analysis/) · [Download the Power BI report](https://github.com/Blackpanther63/sba-loan-default-risk-analysis/raw/main/powerbi/LoanRisk%20Redesigned.pbix) · [Excel workbook](excel/outputs/01a2a242-f2af-7790-86e8-7244fbd61080/Loan_Risk.xlsx) · [SQL queries](sql/03_business_queries.sql)
+<p align="center">
+  <strong>Which loans were charged off most often, and would a risk score help a lender decide which applications to review?</strong><br>
+  A personal analysis of 431,282 resolved SBA 7(a) loans approved in FY2010–2019.
+</p>
 
-This is a personal portfolio project using public US Small Business Administration data. It was not commissioned by a bank. All amounts are in US dollars. The website uses aggregated historical results. The Power BI file provides the full report interactions.
+<p align="center">
+  <a href="https://blackpanther63.github.io/sba-loan-default-risk-analysis/"><strong>Explore the live dashboard</strong></a> &nbsp;·&nbsp;
+  <a href="https://blackpanther63.github.io/sba-loan-default-risk-analysis/powerbi/LoanRisk%20Redesigned.pbix">Download Power BI</a> &nbsp;·&nbsp;
+  <a href="excel/outputs/01a2a242-f2af-7790-86e8-7244fbd61080/Loan_Risk.xlsx">Excel workbook</a> &nbsp;·&nbsp;
+  <a href="sql/03_business_queries.sql">10 SQL queries</a>
+</p>
 
-## Business questions
+---
 
-1. Which groups had the highest observed charge-off rates?
-2. Where did the largest dollar losses occur, and how do frequency and severity differ?
-3. How much review work would a proposed score generate, and how many repaid loans would it turn away?
+## Results snapshot
 
-**Reading guide** — The first two report pages cover 431,282 resolved approvals from FY2010–19. The third covers the 75,298 held-out approvals from FY2018–19. Screenshots use the desktop's digit grouping, so 4,31,282 means 431,282. A charge-off is the recorded outcome used here as a proxy for default. A loan is the unit of analysis. One borrower may have multiple loans.
+**Would I automate rejection? No.** The simulated rule would have declined **960 loans that were repaid** while capturing only **158 of 7,604 charge-offs** in the test set. I would first test whether the score helps a team prioritize manual review.
+
+| Business question | Finding | Implication |
+|---|---|---|
+| How often did loans charge off? | 34,491 of 431,282 resolved loans **(8.00%)** | Use this as a benchmark for resolved approvals. Active loans are excluded. |
+| How large was the exposure? | **$5.36 billion** in gross charge-offs against $148.73 billion approved | Recoveries and guarantee payouts are missing, so net loss is unknown. |
+| Which loans merit closer attention? | Loans over $1 million had the lowest rate **(4.89%)** but the highest gross charge-offs **($1.95 billion)** | Track both how often a loss occurs and how much each event costs. |
+| How useful was the score? | Test ROC-AUC **0.570** and rejection recall **2.08%** | Most charge-offs fell outside the reject band. |
+
+## 📑 Table of contents
+
+[Project overview](#project-overview) · [Dashboard guide](#dashboard-guide) · [Data and cleaning](#data-source-and-cleaning) · [Exploratory analysis](#exploratory-analysis) · [Statistical tests](#statistical-checks) · [Model evaluation](#model-design-and-evaluation) · [Technology stack](#technology-stack-and-quality-checks) · [Getting started](#getting-started) · [Repository structure](#repository-structure) · [Author](#author)
+
+---
+
+## Project overview
+
+A lender has limited time to review applications. I used public US Small Business Administration records to compare borrower groups, measure charge-off amounts and test the trade-off between catching risky loans and declining loans that would be repaid.
+
+This is a personal portfolio project. No bank commissioned the work. A **charge-off** is the recorded accounting outcome used here as a proxy for default. Each record represents a loan, and a borrower may have multiple loans. All amounts are in US dollars.
+
+**Analysis workflow**
+
+[Inspect the SBA file](inspect_loans.py) → [Define the target](scripts/build_target.py) → [Clean records](scripts/clean_loans.py) → [Query MySQL](sql/03_business_queries.sql) → [Explore patterns](reports/eda/findings.md) → [Test the model](reports/model/findings.md) → [Verify totals](scripts/excel_summary.py) → [Build the dashboard](scripts/powerbi.py)
+
+## Dashboard guide
+
+| Power BI page | What to look for | What to try |
+|---|---|---|
+| [01 · Portfolio overview](#1-portfolio-overview) | Why the highest rate and the largest dollar amount occurred in different cohorts | Compare FY2017 with FY2018. |
+| [02 · Risk drivers](#2-risk-drivers) | How loan size, product and collateral relate to charge-offs | Select a product bar and compare the size bands. |
+| [03 · Approval decisions](#3-approval-decision-simulation) | How many repaid loans the rule would decline | Select FY2019 and check the counts against the walkthrough. |
+
+Pages 1 and 2 cover all 431,282 resolved approvals. Page 3 uses only the 75,298 held-out loans approved in FY2018–19. The screenshots use Indian digit grouping, so 4,31,282 means 431,282. Click any image to zoom in.
+
+---
 
 ## 1. Portfolio overview
 
@@ -29,6 +77,8 @@ This is a personal portfolio project using public US Small Business Administrati
 **Business action.** Compare cohorts at equal time since disbursement and report the share still unresolved. A more recent cohort has had less time to mature. This chart alone cannot tell us whether underwriting improved or deteriorated.
 
 [Portfolio totals](reports/sql/query_01.csv) · [Approval cohorts](reports/sql/query_02.csv) · [Business types by year](reports/sql/query_08.csv)
+
+---
 
 ## 2. Risk drivers
 
@@ -53,6 +103,8 @@ This is a personal portfolio project using public US Small Business Administrati
 
 [Size results](reports/sql/query_05.csv) · [Collateral results](reports/sql/query_06.csv) · [Product results](reports/sql/query_07.csv)
 
+---
+
 ## 3. Approval decision simulation
 
 [![Held-out loan decisions with approve, review and reject rates, dollar amounts and outcomes](images/03-approval-decision.png)](https://blackpanther63.github.io/sba-loan-default-risk-analysis/images/03-approval-decision.png?v=2)
@@ -75,6 +127,8 @@ This is a personal portfolio project using public US Small Business Administrati
 
 [Band totals](reports/model/bands.csv) · [Model audit](reports/model/findings.md) · [DAX measures](powerbi/measures.dax)
 
+---
+
 ## Data source and cleaning
 
 The [SBA 7(a) and 504 FOIA dataset](https://data.sba.gov/dataset/7a-504-foia) is the source. I used the [7(a) FY2010–19 CSV as of September 30, 2026](https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2010_FY2019_asof_260930.csv). The snapshot matters because a later release can contain additional outcomes. See the [SBA dictionary](docs/7a_504_foia_data_dictionary.xlsx) and [project field guide](docs/data_dictionary.md).
@@ -93,7 +147,9 @@ The [SBA 7(a) and 504 FOIA dataset](https://data.sba.gov/dataset/7a-504-foia) is
 
 [Eligibility counts](reports/phase1_counts.csv) · [Cleaning log](reports/cleaning_log.csv) · [Outlier query](reports/sql/query_10.csv)
 
-## What the exploratory analysis adds
+---
+
+## Exploratory analysis
 
 - **Business age.** Startups had a 9.75% charge-off rate versus 6.28% for businesses at least five years old. Age labels vary over time. Keep unknown and overlapping categories separate. [Age groups](reports/sql/query_04.csv)
 - **Industry.** NAICS code 722511 accounted for $305.50 million, 5.70% of gross charge-offs. Another code, 722110, shares its full-service restaurant description. Reconcile code changes and compare loss share with lending share before drawing industry conclusions. [Industry ranking](reports/sql/query_03.csv)
@@ -109,6 +165,8 @@ The [SBA 7(a) and 504 FOIA dataset](https://data.sba.gov/dataset/7a-504-foia) is
 I used two-proportion z-tests with pooled standard errors and unpooled confidence intervals. A Bonferroni correction set the per-test significance level to 0.025. Gaps use unrounded counts. I chose the comparisons after exploring the data. The correction covers these two tests only. Repeat borrowers and shared lenders could make the intervals too narrow. Neither comparison establishes causation.
 
 [Eight charts and business recommendations](reports/eda/findings.md) · [Test inputs and results](reports/eda/tests.csv)
+
+---
 
 ## Model design and evaluation
 
@@ -152,7 +210,9 @@ Here every loan at or above the threshold is declined. These are separate binary
 
 Lowering the cutoff to 0.10 captures many more charge-offs but declines over 18,000 repaid loans. Without revenue, recovery and servicing data there is no defensible net-profit ranking of these scenarios. [All tested cutoffs](reports/model/cutoffs.csv)
 
-## Architecture and quality controls
+---
+
+## Technology stack and quality checks
 
 | Layer | Implementation and checks |
 |---|---|
@@ -164,7 +224,18 @@ Lowering the cutoff to 0.10 captures many more charge-offs but declines over 18,
 | Power BI | [Generator](scripts/powerbi.py) builds 27 visuals and 19 DAX measures. Cohort filters Portfolio and Decisions through separate one-to-many relationships. Decision charts use test loans only. Money is aggregated in cents before conversion to USD. Rates divide totals instead of averaging group percentages. |
 | Web | The [browser explorer](index.html) reads aggregate CSV exports and displays the three Power BI screenshots. Its filters use precomputed summaries. It does not run a credit decision service. |
 
-## Run the project
+---
+
+## Getting started
+
+**Explore without installing anything.** Open the [live site](https://blackpanther63.github.io/sba-loan-default-risk-analysis/) to select a fiscal year, compare eight cutoff scenarios and enlarge the Power BI screenshots. For cross-filtering between visuals, use the [Power BI Desktop file](https://blackpanther63.github.io/sba-loan-default-risk-analysis/powerbi/LoanRisk%20Redesigned.pbix).
+
+### Reproduce the analysis locally
+
+```powershell
+git clone https://github.com/Blackpanther63/sba-loan-default-risk-analysis.git
+Set-Location sba-loan-default-risk-analysis
+```
 
 1. Use Windows, Python 3.14 and MySQL Server 8.0. Set MYSQLD_PATH to mysqld.exe if installed outside the default MySQL 8.0 folder. Keep local port 33317 available. The loader starts a separate project instance, refreshes its tables and stops it.
 2. Save the linked source CSV as `data/raw/FOIA_7a_FY2010_FY2019_asof_260930.csv`. The analysis used a 255,300,948-byte file with SHA-256 `39AA32B71FB5DBB4BFB178C9B3D597C92BB6903622027C2F8360D13E57D0ABB2`.
@@ -187,3 +258,31 @@ python -m venv .venv
 5. To preview the web explorer, serve only the public repository files with a local HTTP server in a clean checkout before downloading any private data. The deployed page requires no installation. See the [Power BI walkthrough in Hinglish](powerbi/Guide.md).
 
 Raw loan files, database state, credentials, individual scores and fitted models are excluded from this repository. This project is for historical analysis and education. It does not make live lending recommendations.
+
+---
+
+## Repository structure
+
+```text
+sba-loan-default-risk-analysis/
+├── docs/               SBA source dictionary and project field guide
+├── excel/              Quality checks and grouped workbook
+├── images/             Three full-resolution Power BI exports
+├── powerbi/            PBIX, editable PBIP, semantic model and DAX
+├── reports/
+│   ├── eda/            Eight charts, findings and statistical tests
+│   ├── model/          Time splits, performance, bands and cutoffs
+│   └── sql/            Results from all ten business queries
+├── scripts/            Python pipeline and report generators
+├── sql/                Schema, load statements and business queries
+├── inspect_loans.py    Raw data inspection
+├── requirements.txt    Pinned Python dependencies
+├── index.html          Interactive portfolio page
+└── explorer.js         Year filters, cutoff comparisons and report tabs
+```
+
+## Author
+
+**[Blackpanther63](https://github.com/Blackpanther63)** · Personal data analytics portfolio
+
+[Explore the dashboard](https://blackpanther63.github.io/sba-loan-default-risk-analysis/) · [Review the findings](#results-snapshot) · [Report an issue](https://github.com/Blackpanther63/sba-loan-default-risk-analysis/issues)
