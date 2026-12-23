@@ -16,7 +16,9 @@ This is a personal portfolio project using public US Small Business Administrati
 
 ## 1. Portfolio overview
 
-![Portfolio overview with annual charge-off rates, gross charge-offs and business structure totals](images/01-portfolio-overview.png)
+[![Portfolio overview with annual charge-off rates, gross charge-offs and business structure totals](images/01-portfolio-overview.png)](https://blackpanther63.github.io/sba-loan-default-risk-analysis/images/01-portfolio-overview.png?v=2)
+
+[Open Portfolio Overview at full resolution (3,976 × 2,252)](https://blackpanther63.github.io/sba-loan-default-risk-analysis/images/01-portfolio-overview.png?v=2)
 
 **What the cards measure.** Of 431,282 resolved loans, 34,491 were charged off and 396,791 were paid in full. The charge-off rate was 8.00%. Gross charge-offs totaled $5.36 billion against $148.73 billion approved. That equals 3.60 cents of reported gross charge-offs per dollar approved. The gross figure includes guaranteed and unguaranteed balances. Recoveries and actual guarantee payouts are unavailable, so the lender's net loss is unknown.
 
@@ -30,7 +32,9 @@ This is a personal portfolio project using public US Small Business Administrati
 
 ## 2. Risk drivers
 
-![Risk drivers with product and collateral comparisons and a table of loss severity by approval amount](images/02-risk-drivers.png)
+[![Risk drivers with product and collateral comparisons and a table of loss severity by approval amount](images/02-risk-drivers.png)](https://blackpanther63.github.io/sba-loan-default-risk-analysis/images/02-risk-drivers.png?v=2)
+
+[Open Risk Drivers at full resolution (3,976 × 2,252)](https://blackpanther63.github.io/sba-loan-default-risk-analysis/images/02-risk-drivers.png?v=2)
 
 **What the cards measure.** The average gross amount per charge-off was $155,416.65. This uses the 34,491 charge-offs as the denominator. The 8.00% event rate uses all resolved loans. The 3.60% ratio compares two dollar totals. These metrics answer different questions.
 
@@ -51,7 +55,9 @@ This is a personal portfolio project using public US Small Business Administrati
 
 ## 3. Approval decision simulation
 
-![Held-out loan decisions with approve, review and reject rates, dollar amounts and outcomes](images/03-approval-decision.png)
+[![Held-out loan decisions with approve, review and reject rates, dollar amounts and outcomes](images/03-approval-decision.png)](https://blackpanther63.github.io/sba-loan-default-risk-analysis/images/03-approval-decision.png?v=2)
+
+[Open Approval Decision at full resolution (3,976 × 2,252)](https://blackpanther63.github.io/sba-loan-default-risk-analysis/images/03-approval-decision.png?v=2)
 
 **Who is included?** All 75,298 loans in this test were actually approved and later resolved. The model assigns hypothetical actions. The simulation cannot tell us how historically declined applicants would have performed. The test charge-off rate was 10.10%, compared with 8.00% across the full portfolio.
 

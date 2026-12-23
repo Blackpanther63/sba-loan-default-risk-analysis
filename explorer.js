@@ -76,7 +76,7 @@ const tabs = [...el("tabs").children];
 tabs.forEach((button, i) => {
   button.onclick = () => {
     tabs.forEach(t => t.setAttribute("aria-pressed",t === button));
-    el("shot").src = el("large").href = "images/" + pages[i][0] + ".png";
+    el("shot").src = el("large").href = "images/" + pages[i][0] + ".png?v=2";
     el("shot").alt = button.textContent + " dashboard";
     el("caption").textContent = pages[i][1];
   };
