@@ -1,0 +1,25 @@
+data/
+phase0_output.txt
+FOIA*.csv
+models/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.cnf
+.mylogin.cnf
+credentials*
+secrets*
+db_config*
+*.pbix
+!powerbi/LoanRisk Redesigned.pbix
+PROJECT_NOTES.md
+docs/interview.md
+docs/resume.md
+**/.pbi/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.tmp

@@ -1,0 +1,59 @@
+issue,rows_affected,action,reason
+Exact repeat,293,Review extra copies,No documented unique loan ID
+Program formatting,432010,Normalize text,Avoid split categories
+NaicsDescription formatting,89229,Normalize text,Avoid split categories
+LoanStatus formatting,397466,Normalize text,Avoid split categories
+AsOfDate parse failure,0,Set null and check chronology,Dates must be valid
+ApprovalDate parse failure,0,Set null and check chronology,Dates must be valid
+FirstDisbursementDate parse failure,0,Set null and check chronology,Dates must be valid
+PaidInFullDate parse failure,0,Set null and check chronology,Dates must be valid
+ChargeOffDate parse failure,0,Set null and check chronology,Dates must be valid
+GrossApproval currency text,0,Remove $ and commas,Parse USD
+GrossApproval parse failure,0,Set null and check required fields,Avoid invented amounts
+SBAGuaranteedApproval currency text,0,Remove $ and commas,Parse USD
+SBAGuaranteedApproval parse failure,0,Set null and check required fields,Avoid invented amounts
+GrossChargeOffAmount currency text,0,Remove $ and commas,Parse USD
+GrossChargeOffAmount parse failure,0,Set null and check required fields,Avoid invented amounts
+InitialInterestRate parse failure,0,Set null and check required fields,Avoid invented amounts
+TermInMonths parse failure,0,Set null and check required fields,Avoid invented amounts
+TermInMonths fractional value,0,Set null,Whole numbers required
+JobsSupported parse failure,0,Set null and check required fields,Avoid invented amounts
+JobsSupported fractional value,0,Set null,Whole numbers required
+ApprovalFY parse failure,0,Set null and check required fields,Avoid invented amounts
+ApprovalFY fractional value,0,Set null,Whole numbers required
+default_flag parse failure,0,Set null and check required fields,Avoid invented amounts
+default_flag fractional value,0,Set null,Whole numbers required
+BusinessAge missing or unanswered,39831,Use Unknown,Keep other loan facts
+BusinessType missing or unanswered,27,Use Unknown,Keep other loan facts
+NaicsDescription missing or unanswered,3,Use Unknown,Keep other loan facts
+BankName missing or unanswered,0,Use Unknown,Keep other loan facts
+InitialInterestRate nonpositive or invalid,5,Set null,"Unreliable value, keep outcome"
+TermInMonths nonpositive or invalid,223,Set null,"Unreliable value, keep outcome"
+JobsSupported nonpositive or invalid,0,Set null,"Unreliable value, keep outcome"
+Status and label mismatch,0,Review,Cannot verify loan or outcome
+Missing required date,10,Review,Cannot verify loan or outcome
+Disbursement before approval,418,Review,Cannot verify loan or outcome
+Outcome before disbursement,5,Review,Cannot verify loan or outcome
+Outcome after snapshot,2,Review,Cannot verify loan or outcome
+Conflicting outcome dates,0,Review,Cannot verify loan or outcome
+Invalid amount,0,Review,Cannot verify loan or outcome
+loss_above_approval,1231,Flag only,Unusual values can be genuine
+zero_charge_off,11,Flag only,Unusual values can be genuine
+large_approval,5824,Flag only,Unusual values can be genuine
+high_jobs,3665,Flag only,Unusual values can be genuine
+long_term,5096,Flag only,Unusual values can be genuine
+high_rate,3936,Flag only,Unusual values can be genuine
+BankFDICNumber null after transforms,30866,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+BankNCUANumber null after transforms,417324,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+TermInMonths null after transforms,223,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+NaicsCode null after transforms,2,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+FranchiseCode null after transforms,395327,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+FranchiseName null after transforms,395403,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+PaidInFullDate null after transforms,34544,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+ChargeOffDate null after transforms,397476,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+SoldSecMrktInd null after transforms,325787,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+long_term null after transforms,223,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+FranchiseName formatting,97,Normalize text,Avoid split categories
+BankName formatting,51,Normalize text,Avoid split categories
+InitialInterestRate null after transforms,5,Keep null unless reviewed,Optional or unavailable fields must not be guessed
+high_rate null after transforms,5,Keep null unless reviewed,Optional or unavailable fields must not be guessed

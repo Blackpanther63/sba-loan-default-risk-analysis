@@ -1,0 +1,5 @@
+split,loans,defaults
+outcome_not_yet_known,305066,23082
+test,75298,7604
+train,38437,3037
+validation,12481,768

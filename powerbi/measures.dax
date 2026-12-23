@@ -1,0 +1,22 @@
+-- DAX query view. Run this query to check both populations.
+DEFINE
+    MEASURE Portfolio[Resolved loans] = SUM(Portfolio[Loans])
+    MEASURE Portfolio[Charge-offs] = SUM(Portfolio[Defaults])
+    MEASURE Portfolio[Repaid loans] = [Resolved loans] - [Charge-offs]
+    MEASURE Portfolio[Default rate] = DIVIDE([Charge-offs], [Resolved loans])
+    MEASURE Portfolio[Approved USD] = DIVIDE(SUM(Portfolio[Approved]), 100)
+    MEASURE Portfolio[Gross loss USD] = DIVIDE(SUM(Portfolio[Loss]), 100)
+    MEASURE Portfolio[Loss to approval] = DIVIDE([Gross loss USD], [Approved USD])
+    MEASURE Portfolio[Loss per default] = DIVIDE([Gross loss USD], [Charge-offs])
+    MEASURE Decisions[Test loans] = SUM(Decisions[Loans])
+    MEASURE Decisions[Test defaults] = SUM(Decisions[Defaults])
+    MEASURE Decisions[Test repaid] = [Test loans] - [Test defaults]
+    MEASURE Decisions[Band default rate] = DIVIDE([Test defaults], [Test loans])
+    MEASURE Decisions[Test gross loss] = DIVIDE(SUM(Decisions[Loss]), 100)
+    MEASURE Decisions[Review loans] = CALCULATE([Test loans], Decisions[Band] = "Review")
+    MEASURE Decisions[Repaid rejected] = CALCULATE([Test repaid], Decisions[Band] = "Reject")
+    MEASURE Decisions[Defaults captured] = CALCULATE([Test defaults], Decisions[Band] = "Reject")
+    MEASURE Decisions[Potential gross savings] = CALCULATE([Test gross loss], Decisions[Band] = "Reject")
+    MEASURE Decisions[Reject precision] = CALCULATE([Band default rate], Decisions[Band] = "Reject")
+    MEASURE Decisions[Reject recall] = DIVIDE([Defaults captured], CALCULATE([Test defaults], REMOVEFILTERS(Decisions[Band])))
+EVALUATE ROW("Loans", [Resolved loans], "Defaults", [Charge-offs], "Gross loss", [Gross loss USD], "Test", [Test loans], "Recall", [Reject recall])

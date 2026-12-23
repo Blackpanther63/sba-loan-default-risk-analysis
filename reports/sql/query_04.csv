@@ -1,0 +1,11 @@
+business_age,loans,defaults,default_pct,gross_loss_usd
+"Existing, 5 or more years",174906,10982,6.28,2039421753.72
+"Startup, Loan Funds will Open Business",63998,6242,9.75,1129518139.22
+"New, Less than 1 Year old",43031,3769,8.76,481395578.97
+Unknown,39772,3692,9.28,360406447.65
+Existing or more than 2 years old,34146,3470,10.16,419751865.10
+Less than 4 years old but at least 3,28014,2202,7.86,305359240.12
+Less than 3 years old but at least 2,23641,2170,9.18,221885674.72
+Less than 5 years old but at least 4,17457,1492,8.55,189899098.28
+Change of Ownership,6298,463,7.35,208630462.60
+New Business or 2 years or less,19,9,47.37,4207249.79

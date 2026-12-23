@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan risk explorer · SBA 7(a)</title>
+<meta name="description" content="Explore 431,282 resolved SBA loans, compare charge-off rates and test the cost of a simulated rejection rule.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#142f45;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1130px;padding:0 24px;margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{padding-block:20px;border-bottom:1px solid #d4dfe5}
+strong,a,button,select{font-weight:650}a{color:#006d69;text-underline-offset:4px}nav a{text-decoration:none;font-size:14px}nav a:hover{text-decoration:underline}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.055em;line-height:1.05;margin:10px 0 16px}h2{font-size:clamp(23px,3vw,31px);line-height:1.15;letter-spacing:-.035em}
+.lead{padding:40px 0 26px}.lead p{max-width:770px;font-size:18px}.tag{color:#006d69;font-weight:bold;font-size:12px;letter-spacing:.13em;text-transform:uppercase}p,footer{color:#456074}
+section{padding:28px;background:white;border:1px solid #d9e3e9;border-radius:16px;margin-bottom:24px}
+select,button{border:1px solid #c6d6dd;border-radius:8px;padding:10px 14px;background:white;color:#193851;cursor:pointer;font-size:15px}label{font-size:14px}select{margin-left:6px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0;gap:16px}.metrics div{border-left:3px solid #95b4d0;padding-left:14px;font-size:14px;color:#466177}.metrics b{display:block;color:#153350;font-size:clamp(22px,3vw,32px);letter-spacing:-.04em}.metrics div:nth-child(3){border-color:#07938a}
+#plot{display:flex;align-items:end;gap:6px;padding:14px 0 6px;background:repeating-linear-gradient(to top,#fff,#fff 44px,#e8eef2 45px);margin-bottom:12px}
+#plot button{flex:1;min-width:0;padding:0;border:0;background:transparent;font-size:13px;font-weight:500;color:#35546b}
+#plot i{display:block;width:72%;max-width:63px;margin:6px auto 4px;background:#307e87;border-radius:5px 5px 0 0}
+#plot button:hover i,#plot button[aria-pressed=true] i{background:#182f55}
+#plot span{font-weight:700;color:#163d50}
+.note{background:#edf7f6;padding:14px 16px;border-radius:9px;color:#18534f}.sub{margin:12px 0 16px}
+.dark{background:#112f49;color:white;border:0}.dark p,.dark .metrics div{color:#d0e1ee}.dark b,.dark .metrics b{color:white}.dark .metrics div{border-color:#42b6a9}.dark .metrics div:nth-child(2){border-color:#ffb48a}
+#tabs{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap}#tabs button[aria-pressed=true]{background:#006f6b;color:white;border-color:#006f6b}
+img{display:block;width:100%;height:auto;border-radius:8px}figure{margin:0}figcaption{margin-top:14px}footer{padding-bottom:38px;font-size:14px}#error{color:#a43c16}
+@media(max-width:680px){section{padding:16px}main,header,footer{padding-inline:12px}.metrics{grid-template-columns:repeat(2,1fr)}.lead{padding-top:28px}#plot{gap:3px}#plot button{font-size:11px}#plot span{display:none}.lead p{font-size:16px}nav{gap:12px}button,select{font-size:14px;padding:9px}}
+</style>
+</head>
+<body>
+<header><strong>SBA 7(a) &nbsp; / &nbsp; Loan risk</strong><nav><a href="#simulation">Cutoff test</a><a href="#report">Power BI</a><a href="https://github.com/Blackpanther63/sba-loan-default-risk-analysis#readme">GitHub ↗</a></nav></header>
+<main>
+<div class="lead"><div class="tag">Personal analysis &nbsp; · &nbsp; FY2010–19 approvals</div>
+<h1>Loan default risk</h1>
+<p>8% of resolved loans were charged off. The highest scoring group had a higher rate, yet 960 of its 1,118 loans were repaid. Explore why the score is too weak for automatic rejection.</p></div>
+<p id="error" role="alert"></p>
+<section>
+<div class="row"><h2>Charge-offs by approval year</h2><label>Fiscal year <select id="year"><option value="all">All years</option></select></label></div>
+<div class="metrics" id="portfolio" aria-live="polite"></div>
+<div id="plot" aria-label="Charge-off rate by approval year"></div>
+<p class="note" id="context" aria-live="polite">Select a bar to inspect an approval cohort.</p>
+</section>
+<section class="dark" id="simulation">
+<div class="row"><h2>What if we lowered the cutoff?</h2><label>Reject at <select id="threshold"></select></label></div>
+<p class="sub">Fixed test set of 75,298 loans approved in FY2018–19. Every score at or above the selected cutoff is treated as a decline. This scenario is independent of the year filter above.</p>
+<div class="metrics" id="results" aria-live="polite"></div>
+<p id="tradeoff" aria-live="polite"></p>
+</section>
+<section id="report">
+<div class="row"><h2>Inside the Power BI report</h2><a href="powerbi/LoanRisk%20Redesigned.pbix" download>Download PBIX ↓</a></div>
+<div id="tabs"><button aria-pressed="true">Portfolio</button><button aria-pressed="false">Risk drivers</button><button aria-pressed="false">Decisions</button></div>
+<figure><a id="large" href="images/01-portfolio-overview.png"><img id="shot" src="images/01-portfolio-overview.png" alt="Portfolio overview"></a><figcaption id="caption" aria-live="polite"></figcaption></figure>
+</section>
+</main>
+<footer>Public <a href="https://data.sba.gov/dataset/7a-504-foia">SBA records</a> through September 30, 2026. Only resolved loans are included. Gross amounts are before recoveries and guarantee payments. This is a retrospective simulation. <a href="https://github.com/Blackpanther63/sba-loan-default-risk-analysis#readme">Read methods and limitations</a>.</footer>
+<script src="explorer.js"></script>
+</body></html>

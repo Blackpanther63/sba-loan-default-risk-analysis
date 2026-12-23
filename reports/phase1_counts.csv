@@ -1,0 +1,8 @@
+category,rows,included
+PIF,397466,True
+Unresolved,46688,False
+CHGOFF,34544,True
+Cancelled,66746,False
+Missing or invalid disbursement date,262,False
+Under 24 months,3,False
+Undisbursed,42,False

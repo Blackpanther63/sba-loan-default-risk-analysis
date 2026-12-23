@@ -1,0 +1,183 @@
+# Loan Default Risk Analysis | SBA 7(a)
+
+**Should a lender automatically decline the highest-scoring loans?** In this historical simulation the rule would have declined 960 loans that were repaid while capturing just 158 of 7,604 charge-offs. I would test the score as a way to prioritize manual review and keep automatic rejection off the table.
+
+[Explore the interactive analysis](https://blackpanther63.github.io/sba-loan-default-risk-analysis/) · [Download the Power BI report](https://github.com/Blackpanther63/sba-loan-default-risk-analysis/raw/main/powerbi/LoanRisk%20Redesigned.pbix) · [Excel workbook](excel/outputs/01a2a242-f2af-7790-86e8-7244fbd61080/Loan_Risk.xlsx) · [SQL queries](sql/03_business_queries.sql)
+
+This is a personal portfolio project using public US Small Business Administration data. It was not commissioned by a bank. All amounts are in US dollars. The website uses aggregated historical results. The Power BI file provides the full report interactions.
+
+## Business questions
+
+1. Which groups had the highest observed charge-off rates?
+2. Where did the largest dollar losses occur, and how do frequency and severity differ?
+3. How much review work would a proposed score generate, and how many repaid loans would it turn away?
+
+**Reading guide** — The first two report pages cover 431,282 resolved approvals from FY2010–19. The third covers the 75,298 held-out approvals from FY2018–19. Screenshots use the desktop's digit grouping, so 4,31,282 means 431,282. A charge-off is the recorded outcome used here as a proxy for default. A loan is the unit of analysis. One borrower may have multiple loans.
+
+## 1. Portfolio overview
+
+![Portfolio overview with annual charge-off rates, gross charge-offs and business structure totals](images/01-portfolio-overview.png)
+
+**What the cards measure.** Of 431,282 resolved loans, 34,491 were charged off and 396,791 were paid in full. The charge-off rate was 8.00%. Gross charge-offs totaled $5.36 billion against $148.73 billion approved. That equals 3.60 cents of reported gross charge-offs per dollar approved. The gross figure includes guaranteed and unguaranteed balances. Recoveries and actual guarantee payouts are unavailable, so the lender's net loss is unknown.
+
+**Read the two charts together.** The line groups loans by the fiscal year of approval. The observed rate fell from 9.31% in FY2010 to 6.24% in FY2013, then reached 10.27% in FY2018. The bars peak a year earlier. FY2017 approvals generated $691.92 million in gross charge-offs versus $634.75 million for FY2018. The cohort with the highest rate need not cost the most because the number and size of loans also matter.
+
+**Read the table.** Corporations accounted for 375,885 loans and 30,134 charge-offs. The Unknown group shows a striking 55.56% rate, but only 27 records have that label. Check the denominator before ranking segments. Use the Approval FY dropdown to inspect a single cohort and clear it to restore the full view.
+
+**Business action.** Compare cohorts at equal time since disbursement and report the share still unresolved. A more recent cohort has had less time to mature. This chart alone cannot tell us whether underwriting improved or deteriorated.
+
+[Portfolio totals](reports/sql/query_01.csv) · [Approval cohorts](reports/sql/query_02.csv) · [Business types by year](reports/sql/query_08.csv)
+
+## 2. Risk drivers
+
+![Risk drivers with product and collateral comparisons and a table of loss severity by approval amount](images/02-risk-drivers.png)
+
+**What the cards measure.** The average gross amount per charge-off was $155,416.65. This uses the 34,491 charge-offs as the denominator. The 8.00% event rate uses all resolved loans. The 3.60% ratio compares two dollar totals. These metrics answer different questions.
+
+**Product mix.** Variable-rate term loans recorded 19,157 charge-offs among 200,764 loans (9.54%). Fixed-rate term loans recorded 4,751 among 89,876 (5.29%). The revolving groups also differed, at 7.59% for variable and 4.75% for fixed. Select a product bar to inspect how its size mix changes. Compare approvals from similar years before attributing the gap to interest rates.
+
+**Collateral.** Loans without reported collateral had a 10.32% rate versus 7.05% for secured loans. Secured loans still accounted for $4.48 billion in gross charge-offs, compared with $883.21 million without collateral. There were more than twice as many secured loans. Compare like-sized loans and borrower profiles before interpreting collateral as a protective factor.
+
+| Approved amount | Loans | Charge-offs | Rate | Gross charge-offs | Mean per charge-off |
+|---|---:|---:|---:|---:|---:|
+| Up to $50k | 155,960 | 13,651 | 8.75% | $293.61m | $21,508 |
+| Over $50k to $250k | 143,326 | 12,447 | 8.68% | $1,204.16m | $96,743 |
+| Over $250k to $1m | 93,461 | 6,508 | 6.96% | $1,916.82m | $294,533 |
+| Over $1m | 38,535 | 1,885 | 4.89% | $1,945.89m | $1,032,303 |
+
+**Business action.** The largest band had the lowest frequency and the highest gross loss. A charge-off in that band averaged about 48 times the dollar amount in the smallest band. Test low-cost repayment outreach for smaller loans and stress-test concentration in large exposures. Compare outreach cost with measured outcomes before scaling it.
+
+[Size results](reports/sql/query_05.csv) · [Collateral results](reports/sql/query_06.csv) · [Product results](reports/sql/query_07.csv)
+
+## 3. Approval decision simulation
+
+![Held-out loan decisions with approve, review and reject rates, dollar amounts and outcomes](images/03-approval-decision.png)
+
+**Who is included?** All 75,298 loans in this test were actually approved and later resolved. The model assigns hypothetical actions. The simulation cannot tell us how historically declined applicants would have performed. The test charge-off rate was 10.10%, compared with 8.00% across the full portfolio.
+
+| Simulated action | Model score, rounded | Loans | Repaid | Charged off | Rate | Gross charge-offs |
+|---|---|---:|---:|---:|---:|---:|
+| Approve | Below 0.134144 | 68,184 | 61,536 | 6,648 | 9.75% | $1,000.42m |
+| Review | From 0.134144 to below 0.173941 | 5,996 | 5,198 | 798 | 13.31% | $95.04m |
+| Reject | At least 0.173941 | 1,118 | 960 | 158 | 14.13% | $13.78m |
+
+**What the charts reveal.** The charge-off rate rises across bands, but most dollars sit in the approval band because it contains most loans. Even the highest band includes roughly six repaid loans for each charge-off. The manual queue would contain 5,996 loans, about 8% of the test population. No benefit is assumed from reviewing them.
+
+**How to verify a filter.** Choose 2019 in Test FY. The dashboard should show 32,438 test loans, 2,506 reviews, 68 captured charge-offs and 406 repaid loans rejected. Select All to return to the screenshot.
+
+**Decision.** The $13.78 million figure is historical gross exposure in the reject band under a never-funded assumption. Actual savings would depend on recoveries, guarantees, lost interest, operating costs and replacement lending. I would run a supervised pilot against the current review process and track review hours, missed charge-offs, repaid loans declined, net loss and fairness.
+
+[Band totals](reports/model/bands.csv) · [Model audit](reports/model/findings.md) · [DAX measures](powerbi/measures.dax)
+
+## Data source and cleaning
+
+The [SBA 7(a) and 504 FOIA dataset](https://data.sba.gov/dataset/7a-504-foia) is the source. I used the [7(a) FY2010–19 CSV as of September 30, 2026](https://data.sba.gov/sites/default/files/uploaded_resources/FOIA_7a_FY2010_FY2019_asof_260930.csv). The snapshot matters because a later release can contain additional outcomes. See the [SBA dictionary](docs/7a_504_foia_data_dictionary.xlsx) and [project field guide](docs/data_dictionary.md).
+
+| Processing stage | Rows | What changed |
+|---|---:|---|
+| Raw file | 545,751 | Inspected all 42 columns and checked missing values and status codes |
+| Eligible | 432,010 | Excluded 113,741 records using one reason per record |
+| Clean | 431,282 | Set aside another 728 records for data quality review |
+
+- **Eligibility.** Excluded 66,746 cancellations, 46,688 unresolved records, 42 undisbursed loans, 262 missing or invalid disbursement dates and 3 with insufficient follow-up. A first disbursement by September 30, 2024 allows at least 24 months of possible observation. Outcomes after month 24 still count.
+- **Target.** Normalize LoanStatus and assign CHGOFF = 1 and PIF = 0. Unresolved loans cannot safely be treated as repaid. A charge-off differs from a missed payment.
+- **Review queue.** Set aside 293 additional exact copies, 418 disbursements before approval, 10 missing outcome dates, 5 outcomes before disbursement and 2 after the snapshot. The source lacks a documented unique loan identifier. Exact repeats remain reviewable. These 728 data exceptions are separate from the 5,996 simulated credit reviews.
+- **Missing values.** Processed 50,000 rows per batch. Kept category gaps visible as Unknown, including 39,831 missing or unanswered business ages at input. Set 223 invalid terms and 5 invalid interest rates to null. Removed borrower identity and geographic fields from the clean analytical file.
+- **Outliers.** Retained and flagged 1,229 charge-offs above the original approval. They account for $262.62 million, or 4.90% of reported gross charge-offs. Capping them without confirming the source would change the totals.
+
+[Eligibility counts](reports/phase1_counts.csv) · [Cleaning log](reports/cleaning_log.csv) · [Outlier query](reports/sql/query_10.csv)
+
+## What the exploratory analysis adds
+
+- **Business age.** Startups had a 9.75% charge-off rate versus 6.28% for businesses at least five years old. Age labels vary over time. Keep unknown and overlapping categories separate. [Age groups](reports/sql/query_04.csv)
+- **Industry.** NAICS code 722511 accounted for $305.50 million, 5.70% of gross charge-offs. Another code, 722110, shares its full-service restaurant description. Reconcile code changes and compare loss share with lending share before drawing industry conclusions. [Industry ranking](reports/sql/query_03.csv)
+- **Timing.** Calendar 2023 had 2,526 charge-offs totaling $671.73 million, compared with 3,615 and $522.19 million in 2022. The amount per event rose. This uses the date of charge-off, unlike the approval cohorts on page one. Calendar 2026 is partial. [Annual losses](reports/sql/query_09.csv)
+
+### Statistical checks
+
+| Comparison | Rate gap | 97.5% confidence interval | Two-sided p-value |
+|---|---:|---:|---:|
+| No reported collateral minus secured | +3.28 percentage points | +3.06 to +3.50 | <0.001 |
+| Startup minus age 5+ years | +3.47 percentage points | +3.18 to +3.77 | <0.001 |
+
+I used two-proportion z-tests with pooled standard errors and unpooled confidence intervals. A Bonferroni correction set the per-test significance level to 0.025. Gaps use unrounded counts. I chose the comparisons after exploring the data. The correction covers these two tests only. Repeat borrowers and shared lenders could make the intervals too narrow. Neither comparison establishes causation.
+
+[Eight charts and business recommendations](reports/eda/findings.md) · [Test inputs and results](reports/eda/tests.csv)
+
+## Model design and evaluation
+
+**Features.** I used the first three digits of NAICS, business type, a startup indicator and log(1 + estimated jobs supported). Approval date approximates the unavailable application timestamp. Historical versions of inputs cannot be verified. Unknown age does not produce a positive startup flag.
+
+**Leakage and fairness.** Status, payoff and charge-off dates, actual charge-off amount and other later fields are excluded from prediction. I also withheld finalized loan terms and lender identifiers. Location, gender and race do not enter the model. Other variables may still act as proxies. This analysis cannot establish fairness. See the [column-by-column feature audit](reports/model/findings.md).
+
+| Split | Approval years | Outcome rule | Loans |
+|---|---|---|---:|
+| Train | FY2010–14 | Known by September 30, 2014 | 38,437 |
+| Validation | FY2015–17 | Known by September 30, 2017 | 12,481 |
+| Test | FY2018–19 | Known by September 30, 2026 | 75,298 |
+| Excluded from modeling | Earlier years | Resolved after the applicable training or validation cutoff | 305,066 |
+
+This time split keeps future labels out of fitting and threshold selection. It favors loans that resolve quickly in earlier years. Test loans had longer follow-up. Encoders were fitted on training data only. Logistic regression used one-hot categories. Histogram gradient boosting used categorical splits. I selected the tree model on validation AUC before scoring the test set.
+
+| Model | Validation ROC-AUC | Test ROC-AUC | Reject precision | Reject recall |
+|---|---:|---:|---:|---:|
+| Logistic regression | 0.5932 | 0.5599 | 12.51% | 2.01% |
+| Gradient-boosted trees | 0.6094 | 0.5698 | 14.13% | 2.08% |
+
+**How the thresholds were set.** On validation data I allowed at most 2% of repaid loans to fall into reject and at most 10% of all loans into review plus reject. The algorithm kept tied scores together and used the widest bands within those illustrative limits. It did not optimize profit. Scores are uncalibrated. Use the [full-precision cutoffs](reports/model/metrics.csv) when reproducing the results.
+
+| Test outcome | Reject | Approve or review |
+|---|---:|---:|
+| Charged off | 158 true positives | 7,446 false negatives |
+| Repaid | 960 false positives | 66,734 true negatives |
+
+Precision asks how many rejected loans actually charged off (158 / 1,118). Recall asks how many actual charge-offs were captured (158 / 7,604). A test AUC of 0.5698 indicates weak ranking. It does not describe the percentage classified correctly.
+
+### What happens if the cutoff changes?
+
+Here every loan at or above the threshold is declined. These are separate binary scenarios, each applied to the same test loans.
+
+| Cutoff | Charge-offs captured | Repaid loans declined | Historical gross charge-offs in declined group |
+|---|---:|---:|---:|
+| 0.10 | 2,522 | 18,299 | $298.67m |
+| 0.15 | 414 | 2,411 | $46.96m |
+| Selected 0.173941 | 158 | 960 | $13.78m |
+| 0.20 | 36 | 218 | $2.13m |
+
+Lowering the cutoff to 0.10 captures many more charge-offs but declines over 18,000 repaid loans. Without revenue, recovery and servicing data there is no defensible net-profit ranking of these scenarios. [All tested cutoffs](reports/model/cutoffs.csv)
+
+## Architecture and quality controls
+
+| Layer | Implementation and checks |
+|---|---|
+| Python | [Inspect](inspect_loans.py), [label](scripts/build_target.py) and [clean](scripts/clean_loans.py) the CSV. Reconcile eligible rows to clean plus review. |
+| MySQL 8 | [Schema](sql/01_schema.sql) and [load](sql/02_load.sql) create one fact row per cleaned loan with approval date, business and industry dimensions. The [loader](scripts/load_mysql.py) validates joined counts and amounts before commit. |
+| Business queries | [Ten queries](sql/03_business_queries.sql) cover portfolio totals, cohorts, sectors, age, size, collateral, product, business type, loss timing and unusual amounts. CTEs, LAG, DENSE_RANK and running sums support the comparisons. |
+| Analysis | [EDA](scripts/eda.py) checks annual SQL counts against Python. [Modeling](scripts/model.py) exports split counts, metrics and scenarios. |
+| Excel | [Summary script](scripts/excel_summary.py) checks 135 grouped rows against annual SQL totals. In the workbook use Summary B29 to choose a year and Quality F31:F35 to check reconciliation. PivotData supports pivots. XLOOKUP has an INDEX/MATCH fallback. |
+| Power BI | [Generator](scripts/powerbi.py) builds 27 visuals and 19 DAX measures. Cohort filters Portfolio and Decisions through separate one-to-many relationships. Decision charts use test loans only. Money is aggregated in cents before conversion to USD. Rates divide totals instead of averaging group percentages. |
+| Web | The [browser explorer](index.html) reads aggregate CSV exports and displays the three Power BI screenshots. Its filters use precomputed summaries. It does not run a credit decision service. |
+
+## Run the project
+
+1. Use Windows, Python 3.14 and MySQL Server 8.0. Set MYSQLD_PATH to mysqld.exe if installed outside the default MySQL 8.0 folder. Keep local port 33317 available. The loader starts a separate project instance, refreshes its tables and stops it.
+2. Save the linked source CSV as `data/raw/FOIA_7a_FY2010_FY2019_asof_260930.csv`. The analysis used a 255,300,948-byte file with SHA-256 `39AA32B71FB5DBB4BFB178C9B3D597C92BB6903622027C2F8360D13E57D0ABB2`.
+3. Run these commands from the repository root. Back up hand-edited Power BI definitions first.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe inspect_loans.py
+.\.venv\Scripts\python.exe scripts/build_target.py
+.\.venv\Scripts\python.exe scripts/clean_loans.py
+.\.venv\Scripts\python.exe scripts/load_mysql.py
+.\.venv\Scripts\python.exe scripts/eda.py
+.\.venv\Scripts\python.exe scripts/model.py
+.\.venv\Scripts\python.exe scripts/excel_summary.py
+.\.venv\Scripts\python.exe scripts/powerbi.py
+```
+
+4. Check [SQL totals](reports/sql/query_01.csv) and [split counts](reports/model/split_counts.csv). Open [LoanRisk.pbip](powerbi/LoanRisk.pbip) with its sibling folders in Power BI Desktop and select Refresh now. A refresh reads the embedded aggregate snapshot. Run the generator again to change the source. The published PBIX, screenshots and Excel workbook are finished snapshots. The Excel script regenerates grouped CSV data only.
+5. To preview the web explorer, serve only the public repository files with a local HTTP server in a clean checkout before downloading any private data. The deployed page requires no installation. See the [Power BI walkthrough in Hinglish](powerbi/Guide.md).
+
+Raw loan files, database state, credentials, individual scores and fitted models are excluded from this repository. This project is for historical analysis and education. It does not make live lending recommendations.
